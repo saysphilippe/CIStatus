@@ -1418,7 +1418,7 @@ function Sync-Tasks($w, $items) {
         if (-not $script:tasks.ContainsKey($k)) {
             $script:tasks[$k] = @{ state = 'queued'; title = [string]$ticked[$k].title; queued = (Get-Date).ToUniversalTime().ToString('o'); work = [string]$w.work; workRepo = [string]$w.workRepo; repo = [string]$w.repo }
             $changed = $true
-            Set-IssueStatus $script:tasks[$k] ($k -split '#')[1] 'planlagt' '[Status] Innspillet er mottatt og planlagt for implementering på produsentsiden. Du får beskjed her når det er levert, eller hvis vi trenger et svar fra deg.'
+            Set-IssueStatus $script:tasks[$k] ($k -split '#')[1] 'planlagt' $null
         }
     }
     # Unticked: a task that has not started (or has ended) is removed, so ticking again runs it again. A running one is left alone.
@@ -1478,7 +1478,7 @@ exit `$LASTEXITCODE
     Set-Content $rs $run -Encoding UTF8
     $proc = Start-Process powershell.exe -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $rs -WindowStyle Hidden -PassThru
     $script:taskProcs[$k] = $proc
-    Set-IssueStatus $t $num 'arbeid' '[Status] Arbeidet er startet.'
+    Set-IssueStatus $t $num 'arbeid' $null
     $t.state = 'running'; $t.pid = $proc.Id; $t.log = $log; $t.started = (Get-Date).ToUniversalTime().ToString('o'); $t.Remove('msg')
     Save-Tasks
 }
