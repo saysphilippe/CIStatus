@@ -111,6 +111,13 @@ Drag a tab sideways to move it; the order is kept. A click without moving still 
 
 The account chips (the filter row on Runs and the source row on Usage) can be dragged into another order the same way. The order is shared by both rows; the colour stays with the account.
 
+## Inbox (feedback between repositories)
+
+The widget reads issues with a label (default: `til-produsent` in `saysphilippe/Nerdehagen-kunde`) once a minute. Set the repositories in `config.json` as `issueWatch: [{ "repo": "owner/name", "label": "label", "to": "who it concerns" }]`.
+
+* A new issue is announced at the top for ten minutes and with a Windows notification. The open ones are counted on a line of their own (click opens the list on GitHub).
+* The **Inbox** tab lists the open issues. Tick the ones that should be implemented (or **Tick all**): the tick is stored on the issue as the label `implementer`, so whoever does the work can read it with `gh issue list --label implementer`. Click a title to open the issue.
+
 ## E2E per repository and account
 
 With more than one watched repository, the E2E tab has a chip per repository, marked with the GitHub account it is read with. The tests start in the chosen repository with that account's login, and the list behind **Choose tests…** is read per repository.

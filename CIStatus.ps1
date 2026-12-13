@@ -133,6 +133,9 @@ $strings = @{
     en = @{
         title = 'CI Status'; running = '{0} running'; green = 'All green'; failing = 'Failing'; noRuns = 'No runs found'; loading = 'Reading GitHub…'
         updated = 'Updated {0}'; hint = 'Click a run to open it · right-click for options'; finished = 'Finished: {0} – {1}'
+        inboxOpen = 'Inbox: {0} open for {1}'; inboxNew = 'New from {0}: #{1} {2}'; inboxErr = 'Could not read {0}'
+        tabIdeas = 'Inbox'; ideasHelp = 'Tick the feedback that should be implemented on the producer side. The tick is stored on the issue as the label "implementer", which is where Claude reads it.'; ideasNone = 'No open feedback.'; ideasErr = 'Could not change the label: {0}'
+        ideasAll = 'Tick all'
         agoNow = 'just now'; agoM = '{0} min ago'; agoH = '{0} h ago'; agoD = '{0} d ago'
         stRunning = 'running'; stQueued = 'queued'; stOk = 'success'; stFail = 'failed'; stCancel = 'cancelled'; stSkip = 'skipped'; stWarn = 'needs attention'
         uQuota = 'Quota: {0} of {1} min ({2} %)'; uPaceOver = 'over the quota by {0} min'; uPaceHit = 'at this pace the quota is reached {0}'
@@ -177,6 +180,9 @@ $strings = @{
     no = @{
         title = 'CI Status'; running = '{0} kjører'; green = 'Alt grønt'; failing = 'Feiler'; noRuns = 'Ingen kjøringer funnet'; loading = 'Leser fra GitHub…'
         updated = 'Oppdatert {0}'; hint = 'Trykk på en kjøring for å åpne den · høyreklikk for valg'; finished = 'Ferdig: {0} – {1}'
+        inboxOpen = 'Innspill: {0} åpne til {1}'; inboxNew = 'Nytt fra {0}: #{1} {2}'; inboxErr = 'Kunne ikke lese {0}'
+        tabIdeas = 'Innspill'; ideasHelp = 'Kryss av innspillene som skal implementeres på produsentsiden. Avkryssingen lagres på issuen som etiketten "implementer", og det er den Claude leser.'; ideasNone = 'Ingen åpne innspill.'; ideasErr = 'Kunne ikke endre etiketten: {0}'
+        ideasAll = 'Kryss av alle'
         agoNow = 'nå nettopp'; agoM = 'for {0} min siden'; agoH = 'for {0} t siden'; agoD = 'for {0} d siden'
         stRunning = 'kjører'; stQueued = 'i kø'; stOk = 'vellykket'; stFail = 'feilet'; stCancel = 'avbrutt'; stSkip = 'hoppet over'; stWarn = 'krever oppmerksomhet'
         uQuota = 'Kvote: {0} av {1} min ({2} %)'; uPaceOver = 'over kvoten med {0} min'; uPaceHit = 'med dette tempoet nås kvoten {0}'
@@ -221,6 +227,9 @@ $strings = @{
     sv = @{
         title = 'CI Status'; running = '{0} körs'; green = 'Allt grönt'; failing = 'Misslyckas'; noRuns = 'Inga körningar hittades'; loading = 'Läser från GitHub…'
         updated = 'Uppdaterad {0}'; hint = 'Klicka på en körning för att öppna den · högerklicka för val'; finished = 'Klar: {0} – {1}'
+        inboxOpen = 'Inkorg: {0} öppna för {1}'; inboxNew = 'Nytt från {0}: #{1} {2}'; inboxErr = 'Kunde inte läsa {0}'
+        tabIdeas = 'Inkorg'; ideasHelp = 'Kryssa för det som ska implementeras på producentsidan. Kryssningen sparas på ärendet som etiketten "implementer", och det är den Claude läser.'; ideasNone = 'Inga öppna inspel.'; ideasErr = 'Kunde inte ändra etiketten: {0}'
+        ideasAll = 'Kryssa för alla'
         agoNow = 'nyss'; agoM = 'för {0} min sedan'; agoH = 'för {0} h sedan'; agoD = 'för {0} d sedan'
         stRunning = 'körs'; stQueued = 'i kö'; stOk = 'lyckades'; stFail = 'misslyckades'; stCancel = 'avbruten'; stSkip = 'hoppades över'; stWarn = 'kräver uppmärksamhet'
         uQuota = 'Kvot: {0} av {1} min ({2} %)'; uPaceOver = 'över kvoten med {0} min'; uPaceHit = 'i den här takten nås kvoten {0}'
@@ -265,6 +274,9 @@ $strings = @{
     da = @{
         title = 'CI Status'; running = '{0} kører'; green = 'Alt grønt'; failing = 'Fejler'; noRuns = 'Ingen kørsler fundet'; loading = 'Læser fra GitHub…'
         updated = 'Opdateret {0}'; hint = 'Klik på en kørsel for at åbne den · højreklik for valg'; finished = 'Færdig: {0} – {1}'
+        inboxOpen = 'Indbakke: {0} åbne til {1}'; inboxNew = 'Nyt fra {0}: #{1} {2}'; inboxErr = 'Kunne ikke læse {0}'
+        tabIdeas = 'Indbakke'; ideasHelp = 'Kryds det af, der skal implementeres på producentsiden. Krydset gemmes på sagen som etiketten "implementer", og det er den Claude læser.'; ideasNone = 'Ingen åbne input.'; ideasErr = 'Kunne ikke ændre etiketten: {0}'
+        ideasAll = 'Kryds alle af'
         agoNow = 'lige nu'; agoM = 'for {0} min siden'; agoH = 'for {0} t siden'; agoD = 'for {0} d siden'
         stRunning = 'kører'; stQueued = 'i kø'; stOk = 'lykkedes'; stFail = 'fejlede'; stCancel = 'afbrudt'; stSkip = 'sprunget over'; stWarn = 'kræver opmærksomhed'
         uQuota = 'Kvote: {0} af {1} min ({2} %)'; uPaceOver = 'over kvoten med {0} min'; uPaceHit = 'i dette tempo nås kvoten {0}'
@@ -416,13 +428,19 @@ function Format-Dur($ts) {
         <TextBlock Name="tabRuns" FontSize="13" Cursor="Hand" Background="Transparent" Margin="0,0,14,0" Tag="cmd:tab:runs"/>
         <TextBlock Name="tabUsage" FontSize="13" Cursor="Hand" Background="Transparent" Margin="0,0,14,0" Tag="cmd:tab:usage"/>
         <TextBlock Name="tabE2E" FontSize="13" Cursor="Hand" Background="Transparent" Margin="0,0,14,0" Tag="cmd:tab:e2e"/>
+        <TextBlock Name="tabIdeas" FontSize="13" Cursor="Hand" Background="Transparent" Margin="0,0,14,0" Tag="cmd:tab:ideas"/>
       </StackPanel>
       </DockPanel>
       <StackPanel Name="runsPanel">
       <WrapPanel Name="runFilter" Margin="0,0,0,8" Visibility="Collapsed"/>
       <TextBlock Name="flash" Foreground="#EEE" FontSize="12" Margin="0,0,0,6" TextWrapping="Wrap" Visibility="Collapsed"/>
+      <TextBlock Name="inbox" Foreground="#E0B050" FontSize="12" Margin="0,0,0,6" Cursor="Hand" Background="Transparent" TextWrapping="Wrap" Visibility="Collapsed"/>
       <StackPanel Name="rows"/>
       <TextBlock Name="note" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap" Visibility="Collapsed"/>
+      </StackPanel>
+      <StackPanel Name="ideasPanel" Visibility="Collapsed">
+        <TextBlock Name="ideasHelp" Foreground="#999999" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,8" MaxWidth="340" HorizontalAlignment="Left"/>
+        <StackPanel Name="ideasList"/>
       </StackPanel>
       <StackPanel Name="e2ePanel" Visibility="Collapsed">
         <WrapPanel Name="e2eRepos" Margin="0,0,0,8" Visibility="Collapsed"/>
@@ -459,7 +477,7 @@ function Format-Dur($ts) {
 '@
 $win = [Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader $xaml))
 $el = @{}
-'root', 'mini', 'miniRows', 'minBtn', 'summary', 'title', 'flash', 'rows', 'note', 'upd', 'tabBar', 'tabMore', 'tabRuns', 'tabUsage', 'tabE2E', 'e2ePanel', 'e2eRunsList', 'e2eRepos', 'e2eHelp', 'e2eRel', 'e2eRelSub', 'e2eAll', 'e2eAllSub', 'e2eSome', 'e2eSomeSub', 'e2eNote', 'usageLink', 'updNew', 'runsPanel', 'usagePanel', 'uDailyHead', 'uDaily', 'uReposHead', 'uRepos', 'uOtherHead', 'uOther', 'uNote', 'uSrc', 'runFilter' | ForEach-Object { $el[$_] = $win.FindName($_) }
+'root', 'mini', 'miniRows', 'minBtn', 'summary', 'title', 'flash', 'inbox', 'rows', 'note', 'upd', 'tabBar', 'tabMore', 'tabRuns', 'tabUsage', 'tabE2E', 'tabIdeas', 'ideasPanel', 'ideasHelp', 'ideasList', 'e2ePanel', 'e2eRunsList', 'e2eRepos', 'e2eHelp', 'e2eRel', 'e2eRelSub', 'e2eAll', 'e2eAllSub', 'e2eSome', 'e2eSomeSub', 'e2eNote', 'usageLink', 'updNew', 'runsPanel', 'usagePanel', 'uDailyHead', 'uDaily', 'uReposHead', 'uRepos', 'uOtherHead', 'uOther', 'uNote', 'uSrc', 'runFilter' | ForEach-Object { $el[$_] = $win.FindName($_) }
 $win.Left = $cfg.left; $win.Top = $cfg.top; $win.Topmost = [bool]$cfg.topmost
 
 # ---------- data and rendering ----------
@@ -1069,10 +1087,13 @@ function Show-Tab($t) {
     $el.runsPanel.Visibility = $(if ($t -eq 'runs') { 'Visible' } else { 'Collapsed' })
     $el.usagePanel.Visibility = $(if ($t -eq 'usage') { 'Visible' } else { 'Collapsed' })
     $el.e2ePanel.Visibility = $(if ($t -eq 'e2e') { 'Visible' } else { 'Collapsed' })
+    $el.ideasPanel.Visibility = $(if ($t -eq 'ideas') { 'Visible' } else { 'Collapsed' })
+    if ($t -eq 'ideas') { Render-Ideas; if ($gh -and $script:inboxSince -gt 10) { Refresh-Inbox } }
     if ($t -eq 'e2e' -and ((Get-Date) - $script:e2eAt).TotalSeconds -gt 8) { Refresh-E2E }
     $el.tabRuns.Foreground = Br $(if ($t -eq 'runs') { '#D97757' } else { '#999999' }); $el.tabRuns.FontWeight = $(if ($t -eq 'runs') { 'SemiBold' } else { 'Normal' })
     $el.tabUsage.Foreground = Br $(if ($t -eq 'usage') { '#D97757' } else { '#999999' }); $el.tabUsage.FontWeight = $(if ($t -eq 'usage') { 'SemiBold' } else { 'Normal' })
     $el.tabE2E.Foreground = Br $(if ($t -eq 'e2e') { '#D97757' } else { '#999999' }); $el.tabE2E.FontWeight = $(if ($t -eq 'e2e') { 'SemiBold' } else { 'Normal' })
+    $el.tabIdeas.Foreground = Br $(if ($t -eq 'ideas') { '#D97757' } else { '#999999' }); $el.tabIdeas.FontWeight = $(if ($t -eq 'ideas') { 'SemiBold' } else { 'Normal' })
     $uat = Get-UsageAt
     if ($t -eq 'usage' -and (-not $uat -or ((Get-Date) - $uat).TotalSeconds -gt 60)) { Refresh-Usage }
     Render
@@ -1106,7 +1127,7 @@ function Render-RunFilter {
 
 function Render {
     $el.title.Text = T 'title'
-    $el.tabRuns.Text = T 'tabRuns'; $el.tabUsage.Text = T 'tabUsage'; $el.tabE2E.Text = T 'tabE2E'
+    $el.tabRuns.Text = T 'tabRuns'; $el.tabUsage.Text = T 'tabUsage'; $el.ideasHelp.Text = T 'ideasHelp'; $el.tabE2E.Text = T 'tabE2E'; $el.tabIdeas.Text = (T 'tabIdeas') + $(if ($script:inboxOpen -gt 0) { " ($($script:inboxOpen))" } else { '' })
     $cfLink = if ($cfg.tab -eq 'usage') { Get-CfUsageAcct } else { $null }
     if ($cfLink) { $el.usageLink.Text = T 'linkUsageCf'; $el.usageLink.Tag = "https://dash.cloudflare.com/$($cfLink.id)/workers-and-pages" }
     else { $el.usageLink.Text = T 'linkUsage'; $el.usageLink.Tag = 'https://github.com/settings/billing/summary' }
@@ -1201,6 +1222,7 @@ function Render {
         & $addMini $colors[(Get-State $r)] "$name  $info"
     }
     if ((Get-Date) -lt $script:flashUntil) { & $addMini $script:flashColor ([string]$el.flash.Text) }
+    elseif ($script:inboxOpen -gt 0) { & $addMini '#E0B050' ([string]$el.inbox.Text).TrimStart([char]0x25CF, ' ') }
     if ($el.miniRows.Children.Count -eq 0) {
         if (-not (Test-Sources)) { & $addMini $colors.fail (T 'noGh') }
         elseif ($script:errors.Count) { & $addMini $colors.fail ((T 'ghErr') -f @($script:errors.Keys)[0], '') }
@@ -1251,6 +1273,164 @@ function Receive-RunList($out, $err, $code, $ctx) {
     }
     $script:cycle.pending--
     if ($script:cycle.pending -le 0) { Complete-Cycle }
+}
+
+
+# ---------- Inbox: issues with a label (feedback from another repository, e.g. customer front -> producer) ----------
+# cfg.issueWatch = [{ repo, label, to }]. Every minute each one is read; a number above the last one seen is new: it is announced at the
+# top for ten minutes and with a Windows notification. The open ones are counted on a line of their own (click opens the list).
+$script:inbox = @{}
+$script:inboxSince = 9999
+$script:notify = $null
+function Get-IssueWatch {
+    if ($null -eq $cfg.issueWatch) { $cfg.issueWatch = @([pscustomobject]@{ repo = 'saysphilippe/Nerdehagen-kunde'; label = 'til-produsent'; to = 'produsent.nerdehagen.no' }); Save-Config }
+    @($cfg.issueWatch | Where-Object { $_ -and $_.repo -and $_.label })
+}
+function Show-Notification($title, $text) {
+    try {
+        Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+        if (-not $script:notify) { $script:notify = New-Object Windows.Forms.NotifyIcon; $script:notify.Icon = [Drawing.SystemIcons]::Information }
+        $script:notify.Visible = $true
+        $script:notify.BalloonTipTitle = $title; $script:notify.BalloonTipText = $text
+        $script:notify.ShowBalloonTip(15000)
+        $script:notifyAt = Get-Date
+    } catch {}
+}
+function Refresh-Inbox {
+    $script:inboxSince = 0
+    foreach ($w in (Get-IssueWatch)) {
+        Start-Gh "issue list --repo $($w.repo) --label $($w.label) --state open --limit 30 --json number,title,url,labels" ${function:Receive-Issues} @{ w = $w } (Get-RepoLogin $w.repo)
+    }
+}
+function Receive-Issues($out, $err, $code, $ctx) {
+    try {
+    $w = $ctx.w; $key = "$($w.repo)|$($w.label)"
+    if ($code -ne 0) { $script:inbox[$key] = @{ w = $w; err = $true; items = @() }; Update-Inbox; return }
+    try { $parsed = $out | ConvertFrom-Json; $items = @($parsed | Where-Object { $_ }) } catch { return }
+    $seen = $cfg.issueSeen
+    if ($null -eq $seen) { $seen = [pscustomobject]@{}; $cfg.issueSeen = $seen }
+    $last = $seen.$key
+    $max = [int]$(if ($null -ne $last) { $last } else { 0 })
+    $top = ($items | ForEach-Object { [int]$_.number } | Measure-Object -Maximum).Maximum
+    if ($null -eq $last) {
+        # first time this one is read: what is open now counts as seen
+        $seen | Add-Member -NotePropertyName $key -NotePropertyValue ([int]$top) -Force; Save-Config
+    } else {
+        $new = @($items | Where-Object { [int]$_.number -gt $max } | Sort-Object { [int]$_.number })
+        foreach ($i in $new) {
+            $txt = (T 'inboxNew') -f (Short $w.repo.Split('/')[-1] 24), $i.number, (Short $i.title 70)
+            $el.flash.Text = $txt; $el.flash.Foreground = Br '#E0B050'; $script:flashColor = '#E0B050'
+            $script:flashUntil = (Get-Date).AddMinutes(10)
+            Show-Notification 'CI Status' $txt
+        }
+        if ($new.Count) { $seen | Add-Member -NotePropertyName $key -NotePropertyValue ([int]$top) -Force; Save-Config }
+    }
+    $script:inbox[$key] = @{ w = $w; err = $false; items = $items }
+    Update-Inbox
+    } catch { $script:errors["inbox"] = [string]$_.Exception.Message }
+}
+function Update-Inbox {
+    $open = 0; $to = @(); $url = $null; $err = $null
+    foreach ($v in $script:inbox.Values) {
+        if ($v.err) { $err = $v.w.repo; continue }
+        $open += @($v.items).Count
+        if (@($v.items).Count) { $to += $(if ($v.w.to) { [string]$v.w.to } else { $v.w.repo }); if (-not $url) { $url = "https://github.com/$($v.w.repo)/issues?q=is%3Aopen+label%3A$($v.w.label)" } }
+    }
+    $script:inboxOpen = $open
+    if ($open -gt 0) {
+        $el.inbox.Text = ([char]0x25CF) + ' ' + ((T 'inboxOpen') -f $open, (($to | Select-Object -Unique) -join ', '))
+        $el.inbox.Tag = $url; $el.inbox.Visibility = 'Visible'
+    } elseif ($err) {
+        $el.inbox.Text = (T 'inboxErr') -f $err; $el.inbox.Foreground = Br '#E5534B'; $el.inbox.Tag = $null; $el.inbox.Visibility = 'Visible'
+    } else { $el.inbox.Visibility = 'Collapsed' }
+    if ($open -gt 0) { $el.inbox.Foreground = Br '#E0B050' }
+    Render-Ideas
+    Render
+}
+
+# ---------- Inbox tab: tick what is to be implemented. The tick is the label "implementer" on the issue (Claude reads it with gh) ----------
+$script:ideaOn = @{}
+$script:labelMade = @{}
+function Ignore-Result($out, $err, $code, $ctx) { }
+function Get-IdeaOn($v, $i) {
+    $ov = $script:ideaOn["$($v.w.repo)#$($i.number)"]
+    if ($ov -and ((Get-Date) - $ov.at).TotalSeconds -lt 90) { return [bool]$ov.on }
+    @($i.labels | ForEach-Object { $_.name }) -contains 'implementer'
+}
+function Get-AllIdeas {
+    $l = @()
+    foreach ($v in $script:inbox.Values) { if ($v.err) { continue }; foreach ($i in @($v.items)) { $l += [pscustomobject]@{ k = "$($v.w.repo)#$($i.number)"; on = (Get-IdeaOn $v $i) } } }
+    $l
+}
+function Render-Ideas {
+    $el.ideasList.Children.Clear()
+    $n = 0
+    $all = @(Get-AllIdeas)
+    if ($all.Count -gt 1) {
+        $allOn = (@($all | Where-Object { -not $_.on }).Count -eq 0)
+        $hr = New-Object Windows.Controls.Border; $hr.Background = Br '#00000000'; $hr.Cursor = 'Hand'; $hr.Margin = '0,0,0,8'; $hr.HorizontalAlignment = 'Left'; $hr.Tag = 'cmd:idea:ALL'
+        $hs = New-Object Windows.Controls.StackPanel; $hs.Orientation = 'Horizontal'
+        $hb = New-Object Windows.Controls.TextBlock; $hb.FontSize = 17; $hb.Text = [string]$(if ($allOn) { [char]0x2611 } else { [char]0x2610 }); $hb.Foreground = Br $(if ($allOn) { '#4CC38A' } else { '#999999' }); $hb.Margin = '0,0,8,0'
+        $ht = New-Object Windows.Controls.TextBlock; $ht.FontSize = 12; $ht.Text = T 'ideasAll'; $ht.Foreground = Br '#BBBBBB'; $ht.VerticalAlignment = 'Center'
+        [void]$hs.Children.Add($hb); [void]$hs.Children.Add($ht); $hr.Child = $hs
+        [void]$el.ideasList.Children.Add($hr)
+    }
+    foreach ($v in $script:inbox.Values) {
+        if ($v.err) { continue }
+        foreach ($i in @($v.items)) {
+            $n++
+            $k = "$($v.w.repo)#$($i.number)"
+            $ov = $script:ideaOn[$k]
+            $on = if ($ov -and ((Get-Date) - $ov.at).TotalSeconds -lt 90) { [bool]$ov.on } else { @($i.labels | ForEach-Object { $_.name }) -contains 'implementer' }
+            $row = New-Object Windows.Controls.StackPanel; $row.Orientation = 'Horizontal'; $row.Margin = '0,0,0,6'
+            $bx = New-Object Windows.Controls.Border; $bx.Background = Br '#00000000'; $bx.Cursor = 'Hand'; $bx.Padding = '0,0,8,0'; $bx.Tag = "cmd:idea:$k"
+            $bt = New-Object Windows.Controls.TextBlock; $bt.FontSize = 17; $bt.Text = [string]$(if ($on) { [char]0x2611 } else { [char]0x2610 }); $bt.Foreground = Br $(if ($on) { '#4CC38A' } else { '#999999' })
+            $bx.Child = $bt
+            $tx = New-Object Windows.Controls.StackPanel; $tx.MaxWidth = 310
+            $t1 = New-Object Windows.Controls.TextBlock; $t1.Text = "#$($i.number)  $($i.title)"; $t1.Foreground = Br '#EEEEEE'; $t1.FontSize = 13; $t1.TextWrapping = 'Wrap'; $t1.Cursor = 'Hand'; $t1.Tag = [string]$i.url; $t1.Background = Br '#00000000'
+            $t2 = New-Object Windows.Controls.TextBlock; $t2.Text = $v.w.repo.Split('/')[-1] + ' ' + [char]0x2192 + ' ' + $(if ($v.w.to) { $v.w.to } else { '' }); $t2.Foreground = Br '#999999'; $t2.FontSize = 11
+            [void]$tx.Children.Add($t1); [void]$tx.Children.Add($t2)
+            [void]$row.Children.Add($bx); [void]$row.Children.Add($tx)
+            [void]$el.ideasList.Children.Add($row)
+        }
+    }
+    if (-not $n) {
+        $t = New-Object Windows.Controls.TextBlock; $t.Text = T 'ideasNone'; $t.Foreground = Br '#999999'; $t.FontSize = 12
+        [void]$el.ideasList.Children.Add($t)
+    }
+}
+function Toggle-Idea($k, $force = $null) {
+    if ($k -eq 'ALL') {
+        $all = @(Get-AllIdeas); if (-not $all.Count) { return }
+        $target = (@($all | Where-Object { -not $_.on }).Count -gt 0)
+        foreach ($x in $all) { if ($x.on -ne $target) { Toggle-Idea $x.k $target } }
+        return
+    }
+    if ($k -notmatch '^(.+)#(\d+)$') { return }
+    $repo = $matches[1]; $num = $matches[2]
+    $cur = $script:ideaOn[$k]
+    $was = $false
+    foreach ($v in $script:inbox.Values) { foreach ($i in @($v.items)) { if ("$($v.w.repo)#$($i.number)" -eq $k) { $was = @($i.labels | ForEach-Object { $_.name }) -contains 'implementer' } } }
+    if ($cur -and ((Get-Date) - $cur.at).TotalSeconds -lt 90) { $was = [bool]$cur.on }
+    $new = if ($null -ne $force) { [bool]$force } else { -not $was }
+    $script:ideaOn[$k] = @{ on = $new; at = Get-Date }
+    Render-Ideas
+    $login = Get-RepoLogin $repo
+    if (-not $script:labelMade[$repo]) {
+        $script:labelMade[$repo] = $true
+        Start-Gh "label create implementer --repo $repo --color 2EA043 --description ""Skal implementeres paa produsentsiden""" ${function:Ignore-Result} @{} $login
+    }
+    $flag = if ($new) { '--add-label' } else { '--remove-label' }
+    Start-Gh "issue edit $num --repo $repo $flag implementer" ${function:Receive-IdeaEdit} @{ k = $k } $login
+}
+function Receive-IdeaEdit($out, $err, $code, $ctx) {
+    if ($code -ne 0) {
+        $script:ideaOn.Remove($ctx.k)
+        $m = ([string]$err).Trim(); if ($m.Length -gt 100) { $m = $m.Substring(0, 100) }
+        $el.flash.Text = (T 'ideasErr') -f $m; $el.flash.Foreground = Br '#E5534B'; $script:flashColor = '#E5534B'; $script:flashUntil = (Get-Date).AddSeconds(30)
+        Render-Ideas; Render
+    }
+    Refresh-Inbox
 }
 
 function Refresh {
@@ -2007,6 +2187,7 @@ $win.Add_MouseLeftButtonDown({
         elseif ($act -like 'cmd:src:*') { Set-UsageSrc ($act -replace '^cmd:src:', ''); Save-Config; if (-not (Get-UsageAt)) { Refresh-Usage }; Render }
         elseif ($act -like 'cmd:flt:*') { $script:runFilter = $act -replace '^cmd:flt:', ''; $cfg.runFilter = $script:runFilter; Save-Config; Select-Visible; Render }
         elseif ($act -like 'cmd:svc:*') { $script:usageSel = $act -replace '^cmd:svc:', ''; $cfg.usageSel = $script:usageSel; Save-Config; Render }
+        elseif ($act -like 'cmd:idea:*') { Toggle-Idea ($act -replace '^cmd:idea:', '') }
         elseif ($act) { Start-Process $act }
     } elseif ($cfg.minimized) { $cfg.miniLeft = $win.Left; $cfg.miniTop = $win.Top; Save-Config }
     else { $cfg.left = $win.Left; $cfg.top = $win.Top; Save-Config }
@@ -2030,15 +2211,20 @@ $timer.Add_Tick({
     $every = if ($busy) { 10 } else { 30 }
     $uat = Get-UsageAt
     if ($cfg.tab -eq 'usage' -and -not $cfg.minimized -and $uat -and ((Get-Date) - $uat).TotalSeconds -gt 300) { Refresh-Usage }
+    if ($script:notify -and $script:notifyAt -and ((Get-Date) - $script:notifyAt).TotalSeconds -gt 25) { $script:notify.Visible = $false; $script:notifyAt = $null }
+    $script:inboxSince++
+    if ($script:inboxSince -ge 60 -and $gh -and -not $env:CISTATUS_FIXTURE) { Refresh-Inbox }
     if ($script:since -ge $every -and -not $script:cycle) { Refresh }
     elseif ($script:runs.Count -gt 0 -and ($script:tick % 5 -eq 0 -or ($cfg.minimized -and $busy))) { Render }
 })
 $timer.Start()
 # The tabs can be dragged into another order (the order is kept in the config)
-$tabEls = @{ runs = $el.tabRuns; usage = $el.tabUsage; e2e = $el.tabE2E }
+$tabEls = @{ runs = $el.tabRuns; usage = $el.tabUsage; e2e = $el.tabE2E; ideas = $el.tabIdeas }
 function Set-TabOrder {
     $o = @($cfg.tabOrder | ForEach-Object { [string]$_ })
-    if ((@($o | Sort-Object) -join ',') -ne 'e2e,runs,usage') { $o = @('runs', 'usage', 'e2e') }
+    $all = @('runs', 'usage', 'e2e', 'ideas')
+    $o = @($o | Where-Object { $all -contains $_ } | Select-Object -Unique)
+    foreach ($k in $all) { if ($o -notcontains $k) { $o += $k } }
     $el.tabBar.Children.Clear()
     foreach ($k in $o) { [void]$el.tabBar.Children.Add($tabEls[$k]) }
 }
@@ -2094,7 +2280,7 @@ $win.Add_MouseLeftButtonUp({
 })
 
 Fix-HiddenSrc
-Show-Tab $(if ($cfg.tab -in 'usage', 'e2e') { $cfg.tab } else { 'runs' })
+Show-Tab $(if ($cfg.tab -in 'usage', 'e2e', 'ideas') { $cfg.tab } else { 'runs' })
 Refresh
 if ($cfg.minimized) { Set-Minimized $true } else { Keep-OnScreen }   # a saved position can be on a monitor that is gone
 [void]$win.ShowDialog()
