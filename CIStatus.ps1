@@ -1305,7 +1305,7 @@ function Show-Notification($title, $text) {
 function Refresh-Inbox {
     $script:inboxSince = 0
     foreach ($w in (Get-IssueWatch)) {
-        Start-Gh "issue list --repo $($w.repo) --label $($w.label) --state open --limit 30 --json number,title,url,labels" ${function:Receive-Issues} @{ w = $w } (Get-RepoLogin $w.repo)
+        Start-Gh "issue list --repo $($w.repo) --label $($w.label) --state open --limit 30 --json number,title,url,labels,comments" ${function:Receive-Issues} @{ w = $w } (Get-RepoLogin $w.repo)
     }
 }
 function Receive-Issues($out, $err, $code, $ctx) {
@@ -1370,6 +1370,27 @@ if (Test-Path $script:tasksPath) {
     try { (Get-Content $script:tasksPath -Raw | ConvertFrom-Json).psobject.Properties | ForEach-Object { $h = @{}; $_.Value.psobject.Properties | ForEach-Object { $h[$_.Name] = $_.Value }; $script:tasks[$_.Name] = $h } } catch {}
 }
 function Save-Tasks { try { $script:tasks | ConvertTo-Json -Depth 4 | Set-Content $script:tasksPath -Encoding UTF8 } catch {} }
+# Status back to whoever wrote the issue: one label (status:...) and a short comment at each step, so nobody has to follow up by hand.
+# Comments written here start with "[Status]"; a later comment that does not is an answer to a question and restarts a waiting task.
+$script:statusLabels = @{ planlagt = 'status:planlagt'; arbeid = 'status:under-arbeid'; svar = 'status:venter-pa-svar'; levert = 'status:levert'; feilet = 'status:feilet' }
+$script:statusColors = @{ planlagt = 'C5DEF5'; arbeid = 'FBCA04'; svar = 'D93F0B'; levert = '2EA043'; feilet = 'B60205' }
+$script:statusMade = @{}
+function Set-IssueStatus($t, $num, $which, $comment) {
+    $repo = [string]$t.repo; $login = Get-RepoLogin $repo
+    if (-not $script:statusMade[$repo]) {
+        $script:statusMade[$repo] = $true
+        foreach ($n in $script:statusLabels.Keys) { Start-Gh "label create $($script:statusLabels[$n]) --repo $repo --color $($script:statusColors[$n]) --description ""Status paa innspill til produsentsiden""" ${function:Ignore-Result} @{} $login }
+    }
+    $rm = @($script:statusLabels.Keys | Where-Object { $_ -ne $which } | ForEach-Object { '--remove-label ' + $script:statusLabels[$_] }) -join ' '
+    Start-Gh "issue edit $num --repo $repo --add-label $($script:statusLabels[$which]) $rm" ${function:Ignore-Result} @{} $login
+    if ($comment) {
+        $f = Join-Path $env:TEMP "cistatus-comment-$num.txt"
+        Set-Content $f $comment -Encoding UTF8
+        Start-Gh "issue comment $num --repo $repo --body-file ""$f""" ${function:Ignore-Result} @{} $login
+    }
+    $t.announced = $which
+}
+
 function Find-ClaudeExe {
     $c = Join-Path $env:USERPROFILE '.local\bin\claude.exe'
     if (Test-Path $c) { return $c }
@@ -1384,10 +1405,20 @@ function Sync-Tasks($w, $items) {
     foreach ($i in @($items)) {
         if (@($i.labels | ForEach-Object { $_.name }) -contains 'implementer') { $ticked["$($w.repo)#$($i.number)"] = $i }
     }
+    # An answer: a comment after the last "[Status]" comment that is not itself a "[Status]" comment
+    foreach ($k in @($ticked.Keys)) {
+        $t = $script:tasks[$k]
+        if ($t -and $t.state -eq 'input') {
+            $cs = @($ticked[$k].comments); $last = -1
+            for ($x = 0; $x -lt $cs.Count; $x++) { if ([string]$cs[$x].body -like '`[Status`]*') { $last = $x } }
+            if ($last -ge 0 -and $last -lt $cs.Count - 1) { $script:tasks.Remove($k); $changed = $true }
+        }
+    }
     foreach ($k in $ticked.Keys) {
         if (-not $script:tasks.ContainsKey($k)) {
             $script:tasks[$k] = @{ state = 'queued'; title = [string]$ticked[$k].title; queued = (Get-Date).ToUniversalTime().ToString('o'); work = [string]$w.work; workRepo = [string]$w.workRepo; repo = [string]$w.repo }
             $changed = $true
+            Set-IssueStatus $script:tasks[$k] ($k -split '#')[1] 'planlagt' '[Status] Innspillet er mottatt og planlagt for implementering på produsentsiden. Du får beskjed her når det er levert, eller hvis vi trenger et svar fra deg.'
         }
     }
     # Unticked: a task that has not started (or has ended) is removed, so ticking again runs it again. A running one is left alone.
@@ -1409,9 +1440,9 @@ Du er en autonom oppgave-Claude for Nerdehagen. Innspill #$num fra $($t.repo) (k
 2. Les CLAUDE.md og følg alle reglene der (dokumentasjon, tester, designregler, sikkerhet, personvern, bokmål, ingen kjønnede pronomen, Nerd med stor N).
 3. Implementer. Kjør bare de relevante testene (ikke hele suiten). Ikke kjør npm ci eller npm install: node_modules er delt med andre oppgaver.
 4. Commit, rebase på origin/main og push: git push origin HEAD:main. Blir pushen avvist, hent og rebase på nytt, kjør testene igjen og prøv på nytt. Vent på CI (gh run watch). Publiseringen skjer via CI.
-5. Skriv en kommentar på innspillet med hva som er gjort (gh issue comment $num --repo $($t.repo) --body ...) og lukk det når endringen er live (gh issue close).
+5. Skriv en kommentar på innspillet rettet til den som skrev det (en annen utvikler som bygger kundesiden): hva som er gjort, nøyaktig hvordan det brukes fra kundesiden (rute, felt, eksempel på svar) og at det er live. Start kommentaren med linjen "[Status] Levert". Bruk gh issue comment $num --repo $($t.repo) --body-file <fil>. Lukk deretter innspillet (gh issue close). Hvis endringen krever noe av kundesiden, skriv det tydelig.
 
-Ikke finn på forretningsregler (pris, frakt, grenser, løfter til kunder). Krever innspillet en beslutning fra eieren, kommenter spørsmålet på innspillet, gjør ikke endringen, og avslutt med RESULT: input.
+Ikke finn på forretningsregler (pris, frakt, grenser, løfter til kunder). Krever innspillet en beslutning fra eieren, kommenter spørsmålene på innspillet (start kommentaren med linjen "[Status] Spørsmål" og nummerer dem), gjør ikke endringen, og avslutt med RESULT: input. Når det kommer et svar, starter oppgaven på nytt og du leser svaret med gh issue view --comments.
 
 Siste linje i svaret ditt skal være nøyaktig én av disse:
 RESULT: done <kort oppsummering>
@@ -1447,6 +1478,7 @@ exit `$LASTEXITCODE
     Set-Content $rs $run -Encoding UTF8
     $proc = Start-Process powershell.exe -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $rs -WindowStyle Hidden -PassThru
     $script:taskProcs[$k] = $proc
+    Set-IssueStatus $t $num 'arbeid' '[Status] Arbeidet er startet.'
     $t.state = 'running'; $t.pid = $proc.Id; $t.log = $log; $t.started = (Get-Date).ToUniversalTime().ToString('o'); $t.Remove('msg')
     Save-Tasks
 }
@@ -1470,6 +1502,12 @@ function Pump-Tasks {
         if ($alive) { continue }
         $r = Get-TaskResult $t.log
         $t.state = $r.state; $t.msg = $r.msg; $t.end = (Get-Date).ToUniversalTime().ToString('o')
+        $num = ($k -split '#')[1]
+        switch ($r.state) {
+            'done'   { Set-IssueStatus $t $num 'levert' $null }
+            'input'  { Set-IssueStatus $t $num 'svar' $null }
+            default  { Set-IssueStatus $t $num 'feilet' ('[Status] Oppgaven kunne ikke fullføres automatisk: ' + $r.msg + ' Eier følger opp. Fjern og sett etiketten implementer på nytt for å prøve igjen.') }
+        }
         $script:taskProcs.Remove($k); $changed = $true
     }
     $max = [int]$(if ($cfg.taskMax) { $cfg.taskMax } else { 2 })
