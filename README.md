@@ -118,6 +118,8 @@ The widget reads issues with a label (default: `til-produsent` in `saysphilippe/
 * A new issue is announced at the top for ten minutes and with a Windows notification. The open ones are counted on a line of their own (click opens the list on GitHub).
 * The **Inbox** tab lists the open issues. Tick the ones that should be implemented (or **Tick all**): the tick is stored on the issue as the label `implementer`, so whoever does the work can read it with `gh issue list --label implementer`. Click a title to open the issue.
 
+**Tasks.** When an issue in a watch entry that has `work` (path of a local clone) and `workRepo` is ticked, it is started as its own Claude task: a git worktree and branch `innspill-N`, and a headless `claude -p` that reads the issue, implements it, tests, pushes, waits for CI, comments on the issue and closes it. At most `taskMax` (default 2) run at once; the rest wait in the queue. Each row shows its status (queued, running with minutes, needs an answer, failed; click the status to open the log). A finished task disappears from the list; unticking a queued, failed or waiting one removes it, and ticking again runs it again. State is kept in `tasks.json`, logs in `tasks\innspill-N\log.txt`. A task never invents business rules: if the issue needs an owner decision it asks on the issue and ends as "needs an answer".
+
 ## E2E per repository and account
 
 With more than one watched repository, the E2E tab has a chip per repository, marked with the GitHub account it is read with. The tests start in the chosen repository with that account's login, and the list behind **Choose tests…** is read per repository.

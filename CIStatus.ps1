@@ -136,6 +136,7 @@ $strings = @{
         inboxOpen = 'Inbox: {0} open for {1}'; inboxNew = 'New from {0}: #{1} {2}'; inboxErr = 'Could not read {0}'
         tabIdeas = 'Inbox'; ideasHelp = 'Tick the feedback that should be implemented on the producer side. The tick is stored on the issue as the label "implementer", which is where Claude reads it.'; ideasNone = 'No open feedback.'; ideasErr = 'Could not change the label: {0}'
         ideasAll = 'Tick all'
+        taskQueued = 'Queued'; taskRunning = 'Running, {0} min'; taskDone = 'Done'; taskInput = 'Needs an answer'; taskFailed = 'Failed'; taskLog = 'Open the log'; tasksActive = '{0} task(s) running, {1} in all'
         agoNow = 'just now'; agoM = '{0} min ago'; agoH = '{0} h ago'; agoD = '{0} d ago'
         stRunning = 'running'; stQueued = 'queued'; stOk = 'success'; stFail = 'failed'; stCancel = 'cancelled'; stSkip = 'skipped'; stWarn = 'needs attention'
         uQuota = 'Quota: {0} of {1} min ({2} %)'; uPaceOver = 'over the quota by {0} min'; uPaceHit = 'at this pace the quota is reached {0}'
@@ -183,6 +184,7 @@ $strings = @{
         inboxOpen = 'Innspill: {0} åpne til {1}'; inboxNew = 'Nytt fra {0}: #{1} {2}'; inboxErr = 'Kunne ikke lese {0}'
         tabIdeas = 'Innspill'; ideasHelp = 'Kryss av innspillene som skal implementeres på produsentsiden. Avkryssingen lagres på issuen som etiketten "implementer", og det er den Claude leser.'; ideasNone = 'Ingen åpne innspill.'; ideasErr = 'Kunne ikke endre etiketten: {0}'
         ideasAll = 'Kryss av alle'
+        taskQueued = 'I kø'; taskRunning = 'Kjører, {0} min'; taskDone = 'Ferdig'; taskInput = 'Trenger svar'; taskFailed = 'Feilet'; taskLog = 'Åpne loggen'; tasksActive = '{0} oppgave(r) kjører, {1} totalt'
         agoNow = 'nå nettopp'; agoM = 'for {0} min siden'; agoH = 'for {0} t siden'; agoD = 'for {0} d siden'
         stRunning = 'kjører'; stQueued = 'i kø'; stOk = 'vellykket'; stFail = 'feilet'; stCancel = 'avbrutt'; stSkip = 'hoppet over'; stWarn = 'krever oppmerksomhet'
         uQuota = 'Kvote: {0} av {1} min ({2} %)'; uPaceOver = 'over kvoten med {0} min'; uPaceHit = 'med dette tempoet nås kvoten {0}'
@@ -230,6 +232,7 @@ $strings = @{
         inboxOpen = 'Inkorg: {0} öppna för {1}'; inboxNew = 'Nytt från {0}: #{1} {2}'; inboxErr = 'Kunde inte läsa {0}'
         tabIdeas = 'Inkorg'; ideasHelp = 'Kryssa för det som ska implementeras på producentsidan. Kryssningen sparas på ärendet som etiketten "implementer", och det är den Claude läser.'; ideasNone = 'Inga öppna inspel.'; ideasErr = 'Kunde inte ändra etiketten: {0}'
         ideasAll = 'Kryssa för alla'
+        taskQueued = 'I kö'; taskRunning = 'Kör, {0} min'; taskDone = 'Klar'; taskInput = 'Behöver svar'; taskFailed = 'Misslyckades'; taskLog = 'Öppna loggen'; tasksActive = '{0} uppgift(er) körs, {1} totalt'
         agoNow = 'nyss'; agoM = 'för {0} min sedan'; agoH = 'för {0} h sedan'; agoD = 'för {0} d sedan'
         stRunning = 'körs'; stQueued = 'i kö'; stOk = 'lyckades'; stFail = 'misslyckades'; stCancel = 'avbruten'; stSkip = 'hoppades över'; stWarn = 'kräver uppmärksamhet'
         uQuota = 'Kvot: {0} av {1} min ({2} %)'; uPaceOver = 'över kvoten med {0} min'; uPaceHit = 'i den här takten nås kvoten {0}'
@@ -277,6 +280,7 @@ $strings = @{
         inboxOpen = 'Indbakke: {0} åbne til {1}'; inboxNew = 'Nyt fra {0}: #{1} {2}'; inboxErr = 'Kunne ikke læse {0}'
         tabIdeas = 'Indbakke'; ideasHelp = 'Kryds det af, der skal implementeres på producentsiden. Krydset gemmes på sagen som etiketten "implementer", og det er den Claude læser.'; ideasNone = 'Ingen åbne input.'; ideasErr = 'Kunne ikke ændre etiketten: {0}'
         ideasAll = 'Kryds alle af'
+        taskQueued = 'I kø'; taskRunning = 'Kører, {0} min'; taskDone = 'Færdig'; taskInput = 'Mangler svar'; taskFailed = 'Fejlede'; taskLog = 'Åbn loggen'; tasksActive = '{0} opgave(r) kører, {1} i alt'
         agoNow = 'lige nu'; agoM = 'for {0} min siden'; agoH = 'for {0} t siden'; agoD = 'for {0} d siden'
         stRunning = 'kører'; stQueued = 'i kø'; stOk = 'lykkedes'; stFail = 'fejlede'; stCancel = 'afbrudt'; stSkip = 'sprunget over'; stWarn = 'kræver opmærksomhed'
         uQuota = 'Kvote: {0} af {1} min ({2} %)'; uPaceOver = 'over kvoten med {0} min'; uPaceHit = 'i dette tempo nås kvoten {0}'
@@ -1223,6 +1227,8 @@ function Render {
     }
     if ((Get-Date) -lt $script:flashUntil) { & $addMini $script:flashColor ([string]$el.flash.Text) }
     elseif ($script:inboxOpen -gt 0) { & $addMini '#E0B050' ([string]$el.inbox.Text).TrimStart([char]0x25CF, ' ') }
+    $tk = @($script:tasks.Values | Where-Object { $_.state -in 'running', 'queued' })
+    if ($tk.Count) { & $addMini '#E0B050' ((T 'tasksActive') -f @($tk | Where-Object { $_.state -eq 'running' }).Count, $tk.Count) }
     if ($el.miniRows.Children.Count -eq 0) {
         if (-not (Test-Sources)) { & $addMini $colors.fail (T 'noGh') }
         elseif ($script:errors.Count) { & $addMini $colors.fail ((T 'ghErr') -f @($script:errors.Keys)[0], '') }
@@ -1326,6 +1332,7 @@ function Receive-Issues($out, $err, $code, $ctx) {
         if ($new.Count) { $seen | Add-Member -NotePropertyName $key -NotePropertyValue ([int]$top) -Force; Save-Config }
     }
     $script:inbox[$key] = @{ w = $w; err = $false; items = $items }
+    Sync-Tasks $w $items
     Update-Inbox
     } catch { $script:errors["inbox"] = [string]$_.Exception.Message }
 }
@@ -1333,12 +1340,15 @@ function Update-Inbox {
     $open = 0; $to = @(); $url = $null; $err = $null
     foreach ($v in $script:inbox.Values) {
         if ($v.err) { $err = $v.w.repo; continue }
-        $open += @($v.items).Count
-        if (@($v.items).Count) { $to += $(if ($v.w.to) { [string]$v.w.to } else { $v.w.repo }); if (-not $url) { $url = "https://github.com/$($v.w.repo)/issues?q=is%3Aopen+label%3A$($v.w.label)" } }
+        $live = @($v.items | Where-Object { -not (Test-IdeaDone $v $_) })
+        $open += $live.Count
+        if ($live.Count) { $to += $(if ($v.w.to) { [string]$v.w.to } else { $v.w.repo }); if (-not $url) { $url = "https://github.com/$($v.w.repo)/issues?q=is%3Aopen+label%3A$($v.w.label)" } }
     }
     $script:inboxOpen = $open
     if ($open -gt 0) {
         $el.inbox.Text = ([char]0x25CF) + ' ' + ((T 'inboxOpen') -f $open, (($to | Select-Object -Unique) -join ', '))
+        $ta = @($script:tasks.Values | Where-Object { $_.state -in 'running', 'queued' })
+        if ($ta.Count) { $el.inbox.Text += ' · ' + ((T 'tasksActive') -f @($ta | Where-Object { $_.state -eq 'running' }).Count, $ta.Count) }
         $el.inbox.Tag = $url; $el.inbox.Visibility = 'Visible'
     } elseif ($err) {
         $el.inbox.Text = (T 'inboxErr') -f $err; $el.inbox.Foreground = Br '#E5534B'; $el.inbox.Tag = $null; $el.inbox.Visibility = 'Visible'
@@ -1349,9 +1359,143 @@ function Update-Inbox {
 }
 
 # ---------- Inbox tab: tick what is to be implemented. The tick is the label "implementer" on the issue (Claude reads it with gh) ----------
+# ---------- Tasks: a ticked issue (label "implementer") is run as its own Claude task, and the status of each is shown on its row ----------
+# cfg.issueWatch[].work = the repository to change (a local clone). Each task gets its own git worktree and branch (innspill-N) and a
+# headless "claude -p" that implements the issue, tests, pushes, waits for CI and answers on the issue. At most cfg.taskMax (2) run at once.
+# tasks.json keeps the state (queued, running, done, input = waiting for an answer, failed), so it survives a restart of the widget.
+$script:tasksPath = Join-Path $dir 'tasks.json'
+$script:tasks = @{}
+$script:taskProcs = @{}
+if (Test-Path $script:tasksPath) {
+    try { (Get-Content $script:tasksPath -Raw | ConvertFrom-Json).psobject.Properties | ForEach-Object { $h = @{}; $_.Value.psobject.Properties | ForEach-Object { $h[$_.Name] = $_.Value }; $script:tasks[$_.Name] = $h } } catch {}
+}
+function Save-Tasks { try { $script:tasks | ConvertTo-Json -Depth 4 | Set-Content $script:tasksPath -Encoding UTF8 } catch {} }
+function Find-ClaudeExe {
+    $c = Join-Path $env:USERPROFILE '.local\bin\claude.exe'
+    if (Test-Path $c) { return $c }
+    $g = Get-Command claude -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($g -and $g.Source) { return $g.Source }
+    $null
+}
+function Sync-Tasks($w, $items) {
+    if (-not $w.work) { return }
+    $changed = $false
+    $ticked = @{}
+    foreach ($i in @($items)) {
+        if (@($i.labels | ForEach-Object { $_.name }) -contains 'implementer') { $ticked["$($w.repo)#$($i.number)"] = $i }
+    }
+    foreach ($k in $ticked.Keys) {
+        if (-not $script:tasks.ContainsKey($k)) {
+            $script:tasks[$k] = @{ state = 'queued'; title = [string]$ticked[$k].title; queued = (Get-Date).ToUniversalTime().ToString('o'); work = [string]$w.work; workRepo = [string]$w.workRepo; repo = [string]$w.repo }
+            $changed = $true
+        }
+    }
+    # Unticked: a task that has not started (or has ended) is removed, so ticking again runs it again. A running one is left alone.
+    foreach ($k in @($script:tasks.Keys)) {
+        $t = $script:tasks[$k]
+        if ($t.repo -ne $w.repo -or $ticked.ContainsKey($k)) { continue }
+        if ($t.state -in 'queued', 'done', 'failed', 'input') { $script:tasks.Remove($k); $changed = $true }
+    }
+    $openKeys = @{}; foreach ($i in @($items)) { $openKeys["$($w.repo)#$($i.number)"] = $true }
+    foreach ($k in @($script:tasks.Keys)) { if ($script:tasks[$k].repo -eq $w.repo -and $script:tasks[$k].state -eq 'done' -and -not $openKeys.ContainsKey($k)) { $script:tasks.Remove($k); $changed = $true } }
+    if ($changed) { Save-Tasks }
+}
+function Get-TaskPrompt($k, $t) {
+    $num = ($k -split '#')[1]
+    @"
+Du er en autonom oppgave-Claude for Nerdehagen. Innspill #$num fra $($t.repo) (kundesiden) skal implementeres her på produsentsiden/API-et. Arbeidskatalogen er en egen git worktree på branch innspill-$num, og andre oppgaver kan kjøre samtidig i hver sin worktree.
+
+1. Les innspillet: gh issue view $num --repo $($t.repo) --comments
+2. Les CLAUDE.md og følg alle reglene der (dokumentasjon, tester, designregler, sikkerhet, personvern, bokmål, ingen kjønnede pronomen, Nerd med stor N).
+3. Implementer. Kjør bare de relevante testene (ikke hele suiten). Ikke kjør npm ci eller npm install: node_modules er delt med andre oppgaver.
+4. Commit, rebase på origin/main og push: git push origin HEAD:main. Blir pushen avvist, hent og rebase på nytt, kjør testene igjen og prøv på nytt. Vent på CI (gh run watch). Publiseringen skjer via CI.
+5. Skriv en kommentar på innspillet med hva som er gjort (gh issue comment $num --repo $($t.repo) --body ...) og lukk det når endringen er live (gh issue close).
+
+Ikke finn på forretningsregler (pris, frakt, grenser, løfter til kunder). Krever innspillet en beslutning fra eieren, kommenter spørsmålet på innspillet, gjør ikke endringen, og avslutt med RESULT: input.
+
+Siste linje i svaret ditt skal være nøyaktig én av disse:
+RESULT: done <kort oppsummering>
+RESULT: input <spørsmålet>
+RESULT: failed <årsak>
+"@
+}
+function Start-Task($k) {
+    $t = $script:tasks[$k]; $num = ($k -split '#')[1]
+    $claude = Find-ClaudeExe
+    $tdir = Join-Path $dir "tasks\innspill-$num"
+    New-Item -ItemType Directory -Path $tdir -Force | Out-Null
+    $log = Join-Path $tdir 'log.txt'
+    Set-Content (Join-Path $tdir 'prompt.md') (Get-TaskPrompt $k $t) -Encoding UTF8
+    if (-not $claude -or -not (Test-Path $t.work)) {
+        $t.state = 'failed'; $t.msg = $(if (-not $claude) { 'claude.exe ikke funnet' } else { 'arbeidsmappen finnes ikke: ' + $t.work }); $t.end = (Get-Date).ToUniversalTime().ToString('o'); Save-Tasks; return
+    }
+    $wt = Join-Path (Split-Path $t.work -Parent) "Nerdehagen-tasks\innspill-$num"
+    $run = @"
+`$work = '$($t.work.Replace("'", "''"))'; `$wt = '$($wt.Replace("'", "''"))'; `$log = '$($log.Replace("'", "''"))'; `$claude = '$($claude.Replace("'", "''"))'
+`$ErrorActionPreference = 'Continue'
+function Log(`$m) { `$m | Out-File -Append -Encoding utf8 `$log }
+Set-Content `$log ('Start ' + (Get-Date -Format s)) -Encoding utf8
+git -C `$work fetch origin main -q 2>&1 | ForEach-Object { Log `$_ }
+if (-not (Test-Path `$wt)) { git -C `$work worktree add -B innspill-$num `$wt origin/main 2>&1 | ForEach-Object { Log `$_ } }
+if (-not (Test-Path `$wt)) { Log 'RESULT: failed kunne ikke lage worktree'; exit 1 }
+if (-not (Test-Path (Join-Path `$wt 'node_modules')) -and (Test-Path (Join-Path `$work 'node_modules'))) { cmd /c mklink /J (Join-Path `$wt 'node_modules') (Join-Path `$work 'node_modules') | Out-Null }
+Set-Location `$wt
+Get-Content '$((Join-Path $tdir 'prompt.md').Replace("'", "''"))' -Raw | & `$claude -p --permission-mode acceptEdits --allowedTools 'Bash,Edit,Write,Read,Grep,Glob' 2>&1 | ForEach-Object { Log `$_ }
+exit `$LASTEXITCODE
+"@
+    $rs = Join-Path $tdir 'run.ps1'
+    Set-Content $rs $run -Encoding UTF8
+    $proc = Start-Process powershell.exe -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $rs -WindowStyle Hidden -PassThru
+    $script:taskProcs[$k] = $proc
+    $t.state = 'running'; $t.pid = $proc.Id; $t.log = $log; $t.started = (Get-Date).ToUniversalTime().ToString('o'); $t.Remove('msg')
+    Save-Tasks
+}
+function Get-TaskResult($log) {
+    $res = @{ state = 'failed'; msg = 'ingen RESULT-linje i loggen' }
+    try {
+        foreach ($l in @(Get-Content $log -Tail 60 -ErrorAction Stop)) {
+            if ($l -match 'RESULT:\s*(done|input|failed)\s*(.*)$') { $res = @{ state = $matches[1]; msg = $matches[2].Trim() } }
+        }
+    } catch {}
+    $res
+}
+function Pump-Tasks {
+    if (-not $script:tasks.Count) { return }
+    $changed = $false
+    foreach ($k in @($script:tasks.Keys)) {
+        $t = $script:tasks[$k]
+        if ($t.state -ne 'running') { continue }
+        $proc = $script:taskProcs[$k]
+        $alive = if ($proc) { -not $proc.HasExited } elseif ($t.pid) { [bool](Get-Process -Id ([int]$t.pid) -ErrorAction SilentlyContinue) } else { $false }
+        if ($alive) { continue }
+        $r = Get-TaskResult $t.log
+        $t.state = $r.state; $t.msg = $r.msg; $t.end = (Get-Date).ToUniversalTime().ToString('o')
+        $script:taskProcs.Remove($k); $changed = $true
+    }
+    $max = [int]$(if ($cfg.taskMax) { $cfg.taskMax } else { 2 })
+    $running = @($script:tasks.Values | Where-Object { $_.state -eq 'running' }).Count
+    foreach ($k in @($script:tasks.Keys | Sort-Object { $script:tasks[$_].queued })) {
+        if ($running -ge $max) { break }
+        if ($script:tasks[$k].state -eq 'queued') { Start-Task $k; $running++; $changed = $true }
+    }
+    if ($changed) { Save-Tasks; Render-Ideas; Render; Refresh-Inbox }
+}
+function Get-TaskText($k) {
+    $t = $script:tasks[$k]; if (-not $t) { return $null }
+    $m = if ($t.msg) { ' · ' + (Short $t.msg 90) } else { '' }
+    switch ($t.state) {
+        'queued'  { @{ text = T 'taskQueued'; color = '#999999' } }
+        'running' { $mins = [int]((Get-Date).ToUniversalTime() - [datetime]::Parse($t.started, $null, 'RoundtripKind').ToUniversalTime()).TotalMinutes; @{ text = ((T 'taskRunning') -f $mins); color = '#E0B050' } }
+        'done'    { @{ text = (T 'taskDone') + $m; color = '#4CC38A' } }
+        'input'   { @{ text = (T 'taskInput') + $m; color = '#E0B050' } }
+        default   { @{ text = (T 'taskFailed') + $m; color = '#E5534B' } }
+    }
+}
+
 $script:ideaOn = @{}
 $script:labelMade = @{}
 function Ignore-Result($out, $err, $code, $ctx) { }
+function Test-IdeaDone($v, $i) { $t = $script:tasks["$($v.w.repo)#$($i.number)"]; [bool]($t -and $t.state -eq 'done') }
 function Get-IdeaOn($v, $i) {
     $ov = $script:ideaOn["$($v.w.repo)#$($i.number)"]
     if ($ov -and ((Get-Date) - $ov.at).TotalSeconds -lt 90) { return [bool]$ov.on }
@@ -1359,7 +1503,7 @@ function Get-IdeaOn($v, $i) {
 }
 function Get-AllIdeas {
     $l = @()
-    foreach ($v in $script:inbox.Values) { if ($v.err) { continue }; foreach ($i in @($v.items)) { $l += [pscustomobject]@{ k = "$($v.w.repo)#$($i.number)"; on = (Get-IdeaOn $v $i) } } }
+    foreach ($v in $script:inbox.Values) { if ($v.err) { continue }; foreach ($i in @($v.items)) { if (Test-IdeaDone $v $i) { continue }; $l += [pscustomobject]@{ k = "$($v.w.repo)#$($i.number)"; on = (Get-IdeaOn $v $i) } } }
     $l
 }
 function Render-Ideas {
@@ -1378,6 +1522,7 @@ function Render-Ideas {
     foreach ($v in $script:inbox.Values) {
         if ($v.err) { continue }
         foreach ($i in @($v.items)) {
+            if (Test-IdeaDone $v $i) { continue }
             $n++
             $k = "$($v.w.repo)#$($i.number)"
             $ov = $script:ideaOn[$k]
@@ -1390,6 +1535,12 @@ function Render-Ideas {
             $t1 = New-Object Windows.Controls.TextBlock; $t1.Text = "#$($i.number)  $($i.title)"; $t1.Foreground = Br '#EEEEEE'; $t1.FontSize = 13; $t1.TextWrapping = 'Wrap'; $t1.Cursor = 'Hand'; $t1.Tag = [string]$i.url; $t1.Background = Br '#00000000'
             $t2 = New-Object Windows.Controls.TextBlock; $t2.Text = $v.w.repo.Split('/')[-1] + ' ' + [char]0x2192 + ' ' + $(if ($v.w.to) { $v.w.to } else { '' }); $t2.Foreground = Br '#999999'; $t2.FontSize = 11
             [void]$tx.Children.Add($t1); [void]$tx.Children.Add($t2)
+            $ti = Get-TaskText $k
+            if ($ti) {
+                $t3 = New-Object Windows.Controls.TextBlock; $t3.Text = ([string][char]0x25B6) + ' ' + $ti.text; $t3.Foreground = Br $ti.color; $t3.FontSize = 11; $t3.TextWrapping = 'Wrap'
+                if ($script:tasks[$k].log) { $t3.Cursor = 'Hand'; $t3.Background = Br '#00000000'; $t3.Tag = 'cmd:log:' + $script:tasks[$k].log; $t3.ToolTip = T 'taskLog' }
+                [void]$tx.Children.Add($t3)
+            }
             [void]$row.Children.Add($bx); [void]$row.Children.Add($tx)
             [void]$el.ideasList.Children.Add($row)
         }
@@ -2187,6 +2338,7 @@ $win.Add_MouseLeftButtonDown({
         elseif ($act -like 'cmd:src:*') { Set-UsageSrc ($act -replace '^cmd:src:', ''); Save-Config; if (-not (Get-UsageAt)) { Refresh-Usage }; Render }
         elseif ($act -like 'cmd:flt:*') { $script:runFilter = $act -replace '^cmd:flt:', ''; $cfg.runFilter = $script:runFilter; Save-Config; Select-Visible; Render }
         elseif ($act -like 'cmd:svc:*') { $script:usageSel = $act -replace '^cmd:svc:', ''; $cfg.usageSel = $script:usageSel; Save-Config; Render }
+        elseif ($act -like 'cmd:log:*') { Start-Process notepad.exe ('"' + ($act -replace '^cmd:log:', '') + '"') }
         elseif ($act -like 'cmd:idea:*') { Toggle-Idea ($act -replace '^cmd:idea:', '') }
         elseif ($act) { Start-Process $act }
     } elseif ($cfg.minimized) { $cfg.miniLeft = $win.Left; $cfg.miniTop = $win.Top; Save-Config }
@@ -2212,6 +2364,8 @@ $timer.Add_Tick({
     $uat = Get-UsageAt
     if ($cfg.tab -eq 'usage' -and -not $cfg.minimized -and $uat -and ((Get-Date) - $uat).TotalSeconds -gt 300) { Refresh-Usage }
     if ($script:notify -and $script:notifyAt -and ((Get-Date) - $script:notifyAt).TotalSeconds -gt 25) { $script:notify.Visible = $false; $script:notifyAt = $null }
+    Pump-Tasks
+    if ($cfg.tab -eq 'ideas' -and $script:tick % 5 -eq 0 -and @($script:tasks.Values | Where-Object { $_.state -eq 'running' }).Count) { Render-Ideas }
     $script:inboxSince++
     if ($script:inboxSince -ge 60 -and $gh -and -not $env:CISTATUS_FIXTURE) { Refresh-Inbox }
     if ($script:since -ge $every -and -not $script:cycle) { Refresh }
