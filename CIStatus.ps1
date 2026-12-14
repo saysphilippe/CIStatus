@@ -1410,7 +1410,8 @@ function Sync-Tasks($w, $items) {
     foreach ($k in @($ticked.Keys)) {
         $t = $script:tasks[$k]
         if ($t -and $t.state -eq 'input') {
-            $cs = @($ticked[$k].comments); $last = -1
+            # The workflow's "[Status] Varsel" notices are noise: they come after the answer and must not hide it
+            $cs = @(@($ticked[$k].comments) | Where-Object { [string]$_.body -notlike '`[Status`] Varsel*' }); $last = -1
             for ($x = 0; $x -lt $cs.Count; $x++) { if ([string]$cs[$x].body -like '`[Status`]*') { $last = $x } }
             if ($last -ge 0 -and $last -lt $cs.Count - 1) { $script:tasks.Remove($k); $changed = $true }
         }
