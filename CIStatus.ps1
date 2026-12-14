@@ -153,7 +153,7 @@ $strings = @{
         uLag = 'GitHub updates usage with a delay of an hour or more.'; uNone = 'No Actions usage this month'; uBillable = '{0} billable'
         jobs = 'jobs {0}/{1}'; minimize = 'Minimize'; restore = 'Show all runs'; nothing = 'Nothing running'
         mRefresh = 'Refresh now'; mMinimize = 'Minimize'; mUpdate = 'Update the widget'; mAddRepo = 'Add repository…'; mRemoveRepo = 'Remove repository'
-        pubBar = 'Staging is ahead of production ({0}) · Publish to production'; pubConfirm = 'Publish main to production for: {1}?{0}Staging (devp, devapi) has already been updated and tested. This starts CI/CD with publish on.'; pubStarted = 'Publishing {0} to production started. Follow it under Runs.'; pubFail = 'Could not start publishing: {0}'
+        pubBar = 'Staging is ahead of production ({0}) · Publish to production'; pubConfirm = 'Publish main to production for: {1}?{0}Staging (devp, devapi) has already been updated and tested. This starts CI/CD with publish on.'; pubBusy = 'Publishing to production is running: {0}. Wait until it is done.'; pubStarted = 'Publishing {0} to production started. Follow it under Runs.'; pubFail = 'Could not start publishing: {0}'
         mTopmost = 'Always on top'; mLanguage = 'Language'; mClose = 'Close'
         tabE2E = 'E2E'; e2eHelp = 'Browser tests (Playwright) are not part of the pipeline. Start them here when you need them.'
         e2eRel = 'Relevant tests'; e2eRelSub = 'Only the tests that belong to the files changed in the last commit'; e2eAll = 'All tests'; e2eAllSub = 'Everything, split into 4 parts that run at the same time'
@@ -202,7 +202,7 @@ $strings = @{
         uLag = 'GitHub oppdaterer forbruket med en forsinkelse på en time eller mer.'; uNone = 'Ingen Actions-bruk denne måneden'; uBillable = '{0} å betale'
         jobs = 'jobber {0}/{1}'; minimize = 'Minimer'; restore = 'Vis alle kjøringer'; nothing = 'Ingenting kjører'
         mRefresh = 'Oppdater nå'; mMinimize = 'Minimer'; mUpdate = 'Oppdater widgeten'; mAddRepo = 'Legg til repo…'; mRemoveRepo = 'Fjern repo'
-        pubBar = 'Staging ligger foran produksjon ({0}) · Publiser til produksjon'; pubConfirm = 'Publisere main til produksjon for: {1}?{0}Staging (devp, devapi) er allerede oppdatert og testet. Dette starter CI/CD med publisering på.'; pubStarted = 'Publisering av {0} til produksjon er startet. Følg den under Kjøringer.'; pubFail = 'Kunne ikke starte publiseringen: {0}'
+        pubBar = 'Staging ligger foran produksjon ({0}) · Publiser til produksjon'; pubConfirm = 'Publisere main til produksjon for: {1}?{0}Staging (devp, devapi) er allerede oppdatert og testet. Dette starter CI/CD med publisering på.'; pubBusy = 'Publisering til produksjon pågår: {0}. Vent til den er ferdig.'; pubStarted = 'Publisering av {0} til produksjon er startet. Følg den under Kjøringer.'; pubFail = 'Kunne ikke starte publiseringen: {0}'
         mTopmost = 'Alltid øverst'; mLanguage = 'Språk'; mClose = 'Lukk'
         tabE2E = 'E2E'; e2eHelp = 'Nettleser-testene (Playwright) er ikke en del av pipelinen. Start dem her ved behov.'
         e2eRel = 'Relevante tester'; e2eRelSub = 'Bare testene som hører til filene som er endret i siste commit'; e2eAll = 'Alle tester'; e2eAllSub = 'Alt, delt i 4 deler som kjører samtidig'
@@ -251,7 +251,7 @@ $strings = @{
         uLag = 'GitHub uppdaterar förbrukningen med en fördröjning på en timme eller mer.'; uNone = 'Ingen Actions-användning den här månaden'; uBillable = '{0} att betala'
         jobs = 'jobb {0}/{1}'; minimize = 'Minimera'; restore = 'Visa alla körningar'; nothing = 'Inget körs'
         mRefresh = 'Uppdatera nu'; mMinimize = 'Minimera'; mUpdate = 'Uppdatera widgeten'; mAddRepo = 'Lägg till repo…'; mRemoveRepo = 'Ta bort repo'
-        pubBar = 'Staging ligger före produktion ({0}) · Publicera till produktion'; pubConfirm = 'Publicera main till produktion för: {1}?{0}Staging (devp, devapi) är redan uppdaterad och testad. Detta startar CI/CD med publicering på.'; pubStarted = 'Publiceringen av {0} till produktion har startat. Följ den under Körningar.'; pubFail = 'Kunde inte starta publiceringen: {0}'
+        pubBar = 'Staging ligger före produktion ({0}) · Publicera till produktion'; pubConfirm = 'Publicera main till produktion för: {1}?{0}Staging (devp, devapi) är redan uppdaterad och testad. Detta startar CI/CD med publicering på.'; pubBusy = 'Publicering till produktion pågår: {0}. Vänta tills den är klar.'; pubStarted = 'Publiceringen av {0} till produktion har startat. Följ den under Körningar.'; pubFail = 'Kunde inte starta publiceringen: {0}'
         mTopmost = 'Alltid överst'; mLanguage = 'Språk'; mClose = 'Stäng'
         tabE2E = 'E2E'; e2eHelp = 'Webbläsartesterna (Playwright) ingår inte i pipelinen. Starta dem här vid behov.'
         e2eRel = 'Relevanta tester'; e2eRelSub = 'Bara testerna som hör till filerna som ändrades i senaste committen'; e2eAll = 'Alla tester'; e2eAllSub = 'Allt, delat i 4 delar som körs samtidigt'
@@ -300,7 +300,7 @@ $strings = @{
         uLag = 'GitHub opdaterer forbruget med en forsinkelse på en time eller mere.'; uNone = 'Ingen Actions-brug denne måned'; uBillable = '{0} at betale'
         jobs = 'jobs {0}/{1}'; minimize = 'Minimer'; restore = 'Vis alle kørsler'; nothing = 'Intet kører'
         mRefresh = 'Opdater nu'; mMinimize = 'Minimer'; mUpdate = 'Opdater widgetten'; mAddRepo = 'Tilføj repo…'; mRemoveRepo = 'Fjern repo'
-        pubBar = 'Staging ligger foran produktion ({0}) · Udgiv til produktion'; pubConfirm = 'Udgive main til produktion for: {1}?{0}Staging (devp, devapi) er allerede opdateret og testet. Dette starter CI/CD med udgivelse slået til.'; pubStarted = 'Udgivelsen af {0} til produktion er startet. Følg den under Kørsler.'; pubFail = 'Kunne ikke starte udgivelsen: {0}'
+        pubBar = 'Staging ligger foran produktion ({0}) · Udgiv til produktion'; pubConfirm = 'Udgive main til produktion for: {1}?{0}Staging (devp, devapi) er allerede opdateret og testet. Dette starter CI/CD med udgivelse slået til.'; pubBusy = 'Udgivelse til produktion kører: {0}. Vent til den er færdig.'; pubStarted = 'Udgivelsen af {0} til produktion er startet. Følg den under Kørsler.'; pubFail = 'Kunne ikke starte udgivelsen: {0}'
         mTopmost = 'Altid øverst'; mLanguage = 'Sprog'; mClose = 'Luk'
         tabE2E = 'E2E'; e2eHelp = 'Browsertestene (Playwright) er ikke en del af pipelinen. Start dem her ved behov.'
         e2eRel = 'Relevante tests'; e2eRelSub = 'Kun testene der hører til filerne ændret i seneste commit'; e2eAll = 'Alle tests'; e2eAllSub = 'Alt, delt i 4 dele der kører samtidig'
@@ -1310,8 +1310,10 @@ function Show-Notification($title, $text) {
 }
 # Staging, then production (docs/staging-plan.md): CI/CD of the producer repo rolls every push out to staging only. It publishes to production when
 # it is started with publish=true. This bar shows how far staging is ahead of production (commits after the tag deployed-site) and starts that run.
-$script:pubRepos = @('saysphilippe/Nerdehagen', 'saysphilippe/Nerdehagen-kunde'); $script:pubAhead = @{}
+$script:pubRepos = @('saysphilippe/Nerdehagen', 'saysphilippe/Nerdehagen-kunde'); $script:pubAhead = @{}; $script:pubRunning = @{}
 function Update-PublishBar {
+    $busy = @($script:pubRepos | Where-Object { $script:pubRunning[$_] })
+    if ($busy.Count) { $el.pubBar.Text = ([string][char]0x23F3) + ' ' + ((T 'pubBusy') -f (($busy | ForEach-Object { ($_ -split '/')[-1] }) -join ', ')); $el.pubBar.Tag = $null; $el.pubBar.Visibility = 'Visible'; return }
     $parts = @(); $total = 0
     foreach ($r in $script:pubRepos) { $n = [int]$script:pubAhead[$r]; if ($n -gt 0) { $parts += (($r -split '/')[-1] + ' ' + $n); $total += $n } }
     if ($total -gt 0) { $el.pubBar.Text = ([string][char]0x25B6) + ' ' + ((T 'pubBar') -f ($parts -join ', ')); $el.pubBar.Tag = 'cmd:pub'; $el.pubBar.Visibility = 'Visible' }
@@ -1321,6 +1323,11 @@ function Refresh-Publish {
     if (-not $gh -or $env:CISTATUS_FIXTURE -or $script:cfFixture) { return }
     foreach ($r in $script:pubRepos) {
         if (@(Get-Repos) -notcontains $r) { $script:pubAhead[$r] = 0; continue }
+        Start-Gh "api `"repos/$r/actions/runs?event=workflow_dispatch&per_page=5`" --jq `"[.workflow_runs[]|select(.conclusion==null)]|length`"" {
+            param($out, $err, $code, $ctx)
+            if ($code -ne 0) { return }
+            $n = 0; [void][int]::TryParse(([string]$out).Trim(), [ref]$n); $script:pubRunning[$ctx.repo] = ($n -gt 0); Update-PublishBar
+        } @{ repo = $r } (Get-RepoLogin $r)
         Start-Gh "api repos/$r/compare/deployed-site...main --jq .ahead_by" {
             param($out, $err, $code, $ctx)
             if ($code -ne 0) { return }
@@ -1335,10 +1342,13 @@ function Publish-Prod {
     if (-not $todo.Count) { return }
     $q = [Windows.MessageBox]::Show(((T 'pubConfirm') -f [Environment]::NewLine, (($todo | ForEach-Object { ($_ -split '/')[-1] }) -join ', ')), 'CIStatus', 'YesNo', 'Question')
     if ($q -ne 'Yes') { return }
+    foreach ($repo in $todo) { $script:pubRunning[$repo] = $true }   # sperrer knappen med en gang, så en ny utrulling ikke stoppes av et nytt trykk
+    Update-PublishBar
     foreach ($repo in $todo) {
         Start-Gh "workflow run ci.yml --repo $repo --ref main -f publish=true" {
             param($out, $err, $code, $ctx)
             $who = ([string]$ctx.repo -split '/')[-1]
+            if ($code -ne 0) { $script:pubRunning[[string]$ctx.repo] = $false; Update-PublishBar }
             if ($code -eq 0) { $el.flash.Text = (T 'pubStarted') -f $who; $el.flash.Foreground = Br $colors.ok; $script:flashColor = $colors.ok }
             else { $m = ([string]$err).Trim(); if ($m.Length -gt 120) { $m = $m.Substring(0, 120) }; $el.flash.Text = (T 'pubFail') -f ($who + ': ' + $m); $el.flash.Foreground = Br $colors.fail; $script:flashColor = $colors.fail }
             $script:flashUntil = (Get-Date).AddSeconds(25); Render; $script:since = 24
