@@ -1483,11 +1483,16 @@ exit `$LASTEXITCODE
     $t.state = 'running'; $t.pid = $proc.Id; $t.log = $log; $t.started = (Get-Date).ToUniversalTime().ToString('o'); $t.Remove('msg')
     Save-Tasks
 }
+# Logger fra før UTF-8-rettelsen har norske tegn lest som OEM 850 (├Ñ for å). Snu det tilbake når tegnet ├ er med.
+function Repair-Text($t) {
+    if ($t -and $t.Contains([string][char]0x251C)) { try { return [Text.Encoding]::UTF8.GetString([Text.Encoding]::GetEncoding(850).GetBytes($t)) } catch {} }
+    return $t
+}
 function Get-TaskResult($log) {
     $res = @{ state = 'failed'; msg = 'ingen RESULT-linje i loggen' }
     try {
         foreach ($l in @(Get-Content $log -Tail 60 -Encoding UTF8 -ErrorAction Stop)) {
-            if ($l -match 'RESULT:\s*(done|input|failed)\s*(.*)$') { $res = @{ state = $matches[1]; msg = $matches[2].Trim() } }
+            if ($l -match 'RESULT:\s*(done|input|failed)\s*(.*)$') { $res = @{ state = $matches[1]; msg = (Repair-Text $matches[2].Trim()) } }
         }
     } catch {}
     $res
@@ -1521,7 +1526,7 @@ function Pump-Tasks {
 }
 function Get-TaskText($k) {
     $t = $script:tasks[$k]; if (-not $t) { return $null }
-    $m = if ($t.msg) { ' · ' + (Short $t.msg 90) } else { '' }
+    $m = if ($t.msg) { ' · ' + (Short (Repair-Text $t.msg) 90) } else { '' }
     switch ($t.state) {
         'queued'  { @{ text = T 'taskQueued'; color = '#999999' } }
         'running' { $mins = [int]((Get-Date).ToUniversalTime() - [datetime]::Parse($t.started, $null, 'RoundtripKind').ToUniversalTime()).TotalMinutes; @{ text = ((T 'taskRunning') -f $mins); color = '#E0B050' } }
