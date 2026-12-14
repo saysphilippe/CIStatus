@@ -1367,7 +1367,7 @@ $script:tasksPath = Join-Path $dir 'tasks.json'
 $script:tasks = @{}
 $script:taskProcs = @{}
 if (Test-Path $script:tasksPath) {
-    try { (Get-Content $script:tasksPath -Raw | ConvertFrom-Json).psobject.Properties | ForEach-Object { $h = @{}; $_.Value.psobject.Properties | ForEach-Object { $h[$_.Name] = $_.Value }; $script:tasks[$_.Name] = $h } } catch {}
+    try { (Get-Content $script:tasksPath -Raw -Encoding UTF8 | ConvertFrom-Json).psobject.Properties | ForEach-Object { $h = @{}; $_.Value.psobject.Properties | ForEach-Object { $h[$_.Name] = $_.Value }; $script:tasks[$_.Name] = $h } } catch {}
 }
 function Save-Tasks { try { $script:tasks | ConvertTo-Json -Depth 4 | Set-Content $script:tasksPath -Encoding UTF8 } catch {} }
 # Status back to whoever wrote the issue: one label (status:...) and a short comment at each step, so nobody has to follow up by hand.
@@ -1464,6 +1464,7 @@ function Start-Task($k) {
     $run = @"
 `$work = '$($t.work.Replace("'", "''"))'; `$wt = '$($wt.Replace("'", "''"))'; `$log = '$($log.Replace("'", "''"))'; `$claude = '$($claude.Replace("'", "''"))'
 `$ErrorActionPreference = 'Continue'
+[Console]::OutputEncoding = [Text.Encoding]::UTF8; `$OutputEncoding = [Text.Encoding]::UTF8   # æøå: claude leser prompten og skriver svaret som UTF-8, ikke OEM/ASCII
 function Log(`$m) { `$m | Out-File -Append -Encoding utf8 `$log }
 Set-Content `$log ('Start ' + (Get-Date -Format s)) -Encoding utf8
 git -C `$work fetch origin main -q 2>&1 | ForEach-Object { Log `$_ }
@@ -1485,7 +1486,7 @@ exit `$LASTEXITCODE
 function Get-TaskResult($log) {
     $res = @{ state = 'failed'; msg = 'ingen RESULT-linje i loggen' }
     try {
-        foreach ($l in @(Get-Content $log -Tail 60 -ErrorAction Stop)) {
+        foreach ($l in @(Get-Content $log -Tail 60 -Encoding UTF8 -ErrorAction Stop)) {
             if ($l -match 'RESULT:\s*(done|input|failed)\s*(.*)$') { $res = @{ state = $matches[1]; msg = $matches[2].Trim() } }
         }
     } catch {}
