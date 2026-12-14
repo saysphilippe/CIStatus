@@ -669,6 +669,7 @@ function Merge-Runs {
     }
     # The header says what is going on in all accounts, also the ones the filter hides: something running, or a workflow whose latest run failed
     $live = @($script:cand | Where-Object { (Get-State $_) -in 'running', 'queued' })
+    $script:runsLive = $live.Count   # shown in the Runs tab header like the Inbox count
     $script:failIds = @{}
     $seen = @{}
     foreach ($r in ($script:cand | Where-Object { $_.status -eq 'completed' } | Sort-Object { ToUtc $_.createdAt } -Descending)) {
@@ -1131,7 +1132,7 @@ function Render-RunFilter {
 
 function Render {
     $el.title.Text = T 'title'
-    $el.tabRuns.Text = T 'tabRuns'; $el.tabUsage.Text = T 'tabUsage'; $el.ideasHelp.Text = T 'ideasHelp'; $el.tabE2E.Text = T 'tabE2E'; $el.tabIdeas.Text = (T 'tabIdeas') + $(if ($script:inboxOpen -gt 0) { " ($($script:inboxOpen))" } else { '' })
+    $el.tabRuns.Text = (T 'tabRuns') + $(if ($script:runsLive -gt 0) { " ($($script:runsLive))" } else { '' }); $el.tabUsage.Text = T 'tabUsage'; $el.ideasHelp.Text = T 'ideasHelp'; $el.tabE2E.Text = T 'tabE2E'; $el.tabIdeas.Text = (T 'tabIdeas') + $(if ($script:inboxOpen -gt 0) { " ($($script:inboxOpen))" } else { '' })
     $cfLink = if ($cfg.tab -eq 'usage') { Get-CfUsageAcct } else { $null }
     if ($cfLink) { $el.usageLink.Text = T 'linkUsageCf'; $el.usageLink.Tag = "https://dash.cloudflare.com/$($cfLink.id)/workers-and-pages" }
     else { $el.usageLink.Text = T 'linkUsage'; $el.usageLink.Tag = 'https://github.com/settings/billing/summary' }
