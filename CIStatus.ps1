@@ -1661,17 +1661,32 @@ $script:dragging = $false
 function Get-Anchor {
     if ($cfg.minimized) {
         if ($null -ne $cfg.miniLeft -and $null -ne $cfg.miniTop) { return @([double]$cfg.miniLeft, [double]$cfg.miniTop) }
-        $sz = Get-WinSize; $wa = [Windows.SystemParameters]::WorkArea
+        $sz = Get-WinSize; $wa = Get-WorkAreaAt $win.Left $win.Top
         return @(($wa.Right - $sz[0] - 12), ($wa.Bottom - $sz[1] - 12))
     }
     @([double]$cfg.left, [double]$cfg.top)
+}
+# The work area (taskbar excluded) of the screen the anchor is on, in WPF units. SystemParameters.WorkArea is always the primary screen, which pulled the
+# window back there at every refresh when it had been moved to another screen.
+function Get-WorkAreaAt($x, $y) {
+    $wa = [Windows.SystemParameters]::WorkArea
+    try {
+        $src = [Windows.PresentationSource]::FromVisual($win)
+        if (-not $src) { return $wa }
+        Add-Type -AssemblyName System.Windows.Forms -ErrorAction Stop
+        $toDev = $src.CompositionTarget.TransformToDevice; $toDip = $src.CompositionTarget.TransformFromDevice
+        $dp = $toDev.Transform((New-Object Windows.Point($x, $y)))
+        $r = [Windows.Forms.Screen]::FromPoint((New-Object Drawing.Point([int]$dp.X, [int]$dp.Y))).WorkingArea
+        $tl = $toDip.Transform((New-Object Windows.Point($r.Left, $r.Top))); $br = $toDip.Transform((New-Object Windows.Point($r.Right, $r.Bottom)))
+        return New-Object Windows.Rect($tl.X, $tl.Y, ($br.X - $tl.X), ($br.Y - $tl.Y))
+    } catch { return $wa }
 }
 # Put the window at its anchor, then keep the whole window inside the work area (taskbar excluded), e.g. after the Usage tab made it taller
 function Keep-OnScreen {
     if ($script:dragging) { return }
     $sz = Get-WinSize
-    $wa = [Windows.SystemParameters]::WorkArea
     $a = Get-Anchor
+    $wa = Get-WorkAreaAt $a[0] $a[1]
     $win.Left = [math]::Max($wa.Left, [math]::Min($a[0], $wa.Right - $sz[0]))
     $win.Top = [math]::Max($wa.Top, [math]::Min($a[1], $wa.Bottom - $sz[1]))
 }
