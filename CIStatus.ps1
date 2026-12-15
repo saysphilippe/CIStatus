@@ -658,6 +658,76 @@ $script:cand = @()
 $script:runFilter = [string]$cfg.runFilter; if (-not $script:runFilter) { $script:runFilter = 'all' }
 $script:sum = @{ running = 0; runKeys = @(); failKeys = @(); any = $false }
 $script:failIds = @{}
+# ---------- #nn in front of the title: which pull request(s) a row carries out ----------
+# A push run already has the commit message as its title, and a squash merge ends it with "(#73)": that number is moved to the front.
+# A publish run (workflow_dispatch) is titled just "CI/CD", so the pull requests it carries are read from the commits between the previous
+# publish and this one (GitHub compare API, cached per repo and commit). A Cloudflare deployment from CI has no commit of its own: it gets the
+# numbers of the publish run that finished closest to it (within 15 minutes).
+$script:prCache = @{}     # "repo|sha" -> @(numbers), filled by Receive-PrNums
+$script:prAsked = @{}
+function Get-PrFromTitle($title) {
+    $m = [regex]::Match([string]$title, '\s*\(#(\d+)\)\s*$')
+    if ($m.Success) { return @{ num = [int]$m.Groups[1].Value; rest = ([string]$title).Substring(0, $m.Index).TrimEnd() } }
+    $null
+}
+function Get-RowPrNums($r) {
+    if ($r.kind -eq 'deploy') {
+        $when = ToUtc $r.updatedAt
+        $best = $null; $bestD = 15.0
+        foreach ($g in @($script:ghRuns | Where-Object { $_.event -eq 'workflow_dispatch' -and $_.status -eq 'completed' -and $_.conclusion -eq 'success' })) {
+            $d = [math]::Abs(((ToUtc $g.updatedAt) - $when).TotalMinutes)
+            if ($d -lt $bestD) { $bestD = $d; $best = $g }
+        }
+        if ($best) { return @(Get-RowPrNums $best) }
+        return @()
+    }
+    if ($r.source -eq 'cloudflare' -or -not $r.headSha) { return @() }
+    $k = "$($r.repo)|$($r.headSha)"
+    if ($script:prCache.ContainsKey($k)) { return @($script:prCache[$k]) }
+    @()
+}
+# What the row shows as its title: "#73 title", or "#71 #73 CI/CD" for a publish that carries several.
+function Get-RowTitle($r) {
+    $title = [string]$r.displayTitle
+    $f = Get-PrFromTitle $title
+    if ($f) { return ('#{0} {1}' -f $f.num, $f.rest) }
+    if ($r.event -eq 'workflow_dispatch' -or $r.kind -eq 'deploy') {
+        $nums = @(Get-RowPrNums $r)
+        if ($nums.Count) { return ((($nums | ForEach-Object { "#$_" }) -join ' ') + ' ' + $title) }
+    }
+    $title
+}
+function Receive-PrNums($out, $err, $code, $ctx) {
+    if ($code -ne 0) { return }
+    $nums = @()
+    try {
+        $msgs = @(if ($ctx.compare) { $out | ConvertFrom-Json } else { [string]$out })
+        foreach ($m in $msgs) {
+            $first = ([string]$m -split "`n")[0]
+            $f = Get-PrFromTitle $first
+            if ($f) { $nums += $f.num }
+        }
+    } catch { return }
+    $script:prCache[$ctx.key] = @($nums | Sort-Object -Unique)
+    Render
+}
+# Ask for the pull requests of publish runs that are not known yet: everything since the previous publish of the same repo.
+function Request-PrNums {
+    if ($script:cycle -or -not $gh) { return }
+    foreach ($repo in @($script:ghRuns | ForEach-Object { $_.repo } | Select-Object -Unique)) {
+        $pubs = @($script:ghRuns | Where-Object { $_.repo -eq $repo -and $_.event -eq 'workflow_dispatch' -and $_.headSha -and $_.status -eq 'completed' -and $_.conclusion -eq 'success' } | Sort-Object { ToUtc $_.createdAt })
+        for ($i = 0; $i -lt $pubs.Count; $i++) {
+            $sha = [string]$pubs[$i].headSha; $key = "$repo|$sha"
+            if ($script:prCache.ContainsKey($key) -or $script:prAsked.ContainsKey($key)) { continue }
+            if ($script:prAsked.Count -gt 40) { return }
+            $script:prAsked[$key] = $true
+            $prev = if ($i -gt 0) { [string]$pubs[$i - 1].headSha } else { '' }
+            if ($prev -and $prev -ne $sha) { Start-Gh "api repos/$repo/compare/$prev...$sha --jq [.commits[].commit.message]" ${function:Receive-PrNums} @{ key = $key; compare = $true } (Get-RepoLogin $repo) }
+            else { Start-Gh "api repos/$repo/commits/$sha --jq .commit.message" ${function:Receive-PrNums} @{ key = $key; compare = $false } (Get-RepoLogin $repo) }
+        }
+    }
+}
+
 function Merge-Runs {
     $script:cand = @(@($script:ghRuns) + @($script:cfRuns) | Where-Object { $_ } | Where-Object { -not (Test-Hidden ('flt:' + (Get-RowKey $_))) })
     $multi = Test-Multi
@@ -666,7 +736,7 @@ function Merge-Runs {
         $id = [string]$r.databaseId; $st = Get-State $r
         if ($script:prevState.ContainsKey($id) -and $script:prevState[$id] -in 'running', 'queued' -and $st -notin 'running', 'queued') {
             $who = $(if ($multi) { (Short (Get-AcctLabel (Get-RowKey $r)) 14) + ' · ' } else { '' })
-            $el.flash.Text = (T 'finished') -f ($who + $r.displayTitle), (T $stateKey[$st])
+            $el.flash.Text = (T 'finished') -f ($who + (Get-RowTitle $r)), (T $stateKey[$st])
             $el.flash.Foreground = Br $colors[$st]; $script:flashColor = $colors[$st]
             $script:flashUntil = (Get-Date).AddSeconds(60)
         }
@@ -1176,7 +1246,8 @@ function Render {
         $sp = New-Object Windows.Controls.StackPanel
         [Windows.Controls.Grid]::SetColumn($sp, 1)
         $t1 = New-Object Windows.Controls.TextBlock
-        $t1.Text = [string]$r.displayTitle; $t1.Foreground = Br '#EEEEEE'; $t1.FontSize = 13; $t1.TextTrimming = 'CharacterEllipsis'; $t1.ToolTip = [string]$r.displayTitle
+        $rowTitle = Get-RowTitle $r
+        $t1.Text = $rowTitle; $t1.Foreground = Br '#EEEEEE'; $t1.FontSize = 13; $t1.TextTrimming = 'CharacterEllipsis'; $t1.ToolTip = $rowTitle
         $created = ToUtc $r.createdAt
         $parts = @(if ($r.source -eq 'cloudflare') { [string]$r.workflowName } else { ([string]$r.repo -split '/')[-1]; [string]$r.workflowName })
         if ($r.kind -eq 'deploy') {
@@ -1254,6 +1325,7 @@ function Complete-Cycle {
     $script:ghRuns = @($gAll | Where-Object { $_ })
     $script:cycle = $null
     Merge-Runs
+    Request-PrNums
     if ((Test-E2EActive) -or $cfg.tab -eq 'e2e') { Refresh-E2E }   # what is running in the e2e tests: read the jobs and their logs while it runs
     # For GitHub runs in progress, read the jobs so the row can show how far it has come
     foreach ($r in ($script:runs | Where-Object { (Get-State $_) -eq 'running' -and $_.source -ne 'cloudflare' } | Select-Object -First 3)) {
@@ -1695,7 +1767,7 @@ function Refresh {
     if (-not $gh -or $repos.Count -eq 0) { Render; return }
     $script:cycle = @{ pending = $repos.Count; byRepo = @{} }
     foreach ($repo in $repos) {
-        Start-Gh "run list --repo $repo --limit $([int]$cfg.perRepo) --json databaseId,status,conclusion,displayTitle,workflowName,createdAt,updatedAt,event,headBranch,url" ${function:Receive-RunList} @{ repo = $repo } (Get-RepoLogin $repo)
+        Start-Gh "run list --repo $repo --limit $([int]$cfg.perRepo) --json databaseId,status,conclusion,displayTitle,workflowName,createdAt,updatedAt,event,headBranch,headSha,url" ${function:Receive-RunList} @{ repo = $repo } (Get-RepoLogin $repo)
     }
     Render
 }
